@@ -1128,3 +1128,15 @@
         font-size: 0.9rem;
     }
 }
+.pageContainerEmbutido {
+    width: 100%;
+    padding: 0;
+    background: transparent;
+}
+
+.contentWrapperEmbutido {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+}

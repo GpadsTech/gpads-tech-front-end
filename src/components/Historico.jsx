@@ -662,8 +662,8 @@ function formatarIdadeMinutos(minutos) {
     return resto > 0 ? `${horas}h ${resto}min` : `${horas}h`
 }
 
-function HistoricoConteudo({ identifier }) {
-    const {
+function HistoricoConteudo({ identifier, embutido = false, onFechar }) {
+        const {
         equipamentoId,
         selecionarEquipamento,
         periodoDraft,
@@ -844,11 +844,20 @@ function HistoricoConteudo({ identifier }) {
         badgesStatusQualidade.indeterminado
 
     return (
-        <div className={styles.pageContainer}>
-            <div className={styles.contentWrapper}>
+    <div className={embutido ? styles.pageContainerEmbutido : styles.pageContainer}>
+        <div className={embutido ? styles.contentWrapperEmbutido : styles.contentWrapper}>
 
-                {/* Header: Voltar e Título */}
-                <div className={styles.header}>
+            {/* Header: Voltar/Fechar e Título */}
+            <div className={styles.header}>
+                {embutido ? (
+                    <button type="button" onClick={onFechar} className={styles.voltar}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        Fechar histórico
+                    </button>
+                ) : (
                     <Link to="/" className={styles.voltar}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="19" y1="12" x2="5" y2="12" />
@@ -856,8 +865,9 @@ function HistoricoConteudo({ identifier }) {
                         </svg>
                         Voltar ao mapa
                     </Link>
-                    <h2 className={styles.titulo}>Histórico do Equipamento</h2>
-                </div>
+                )}
+                <h2 className={styles.titulo}>Histórico do Equipamento</h2>
+            </div>
 
                 {/* Filtros: Pesquisa e CSV */}
                 <div className={styles.filtrosCard}>
@@ -1365,9 +1375,18 @@ function HistoricoConteudo({ identifier }) {
     )
 }
 
-function Historico() {
-    const { identifier } = useParams()
-    return <HistoricoConteudo key={identifier} identifier={identifier} />
+function Historico({ identifier: identifierProp, embutido = false, onFechar }) {
+    const { identifier: identifierParam } = useParams()
+    const identifier = identifierProp ?? identifierParam
+
+    return (
+        <HistoricoConteudo
+            key={identifier}
+            identifier={identifier}
+            embutido={embutido}
+            onFechar={onFechar}
+        />
+    )
 }
 
 export default Historico
