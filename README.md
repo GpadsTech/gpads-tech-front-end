@@ -1,6 +1,6 @@
 # MoRHInGA — interface web
 
-Aplicação React/Vite para acompanhar estações e boias, visualizar medições e histórico, administrar equipamentos e consultar o assistente Gemini. Firebase Authentication faz o login; a API Django valida o token e as permissões.
+Aplicação React/Vite para acompanhar estações e boias, visualizar medições e histórico e administrar equipamentos. Firebase Authentication faz o login e a API Django valida o token e as permissões.
 
 ## Executar localmente
 
@@ -14,11 +14,11 @@ npm run dev -- --host 127.0.0.1
 
 Abra a URL exibida pelo Vite. Inicie também o back-end em http://127.0.0.1:8000. `VITE_API_URL` define a base comum de todas as chamadas HTTP; o padrão é essa URL local. Reinicie Vite quando alterar o .env. Para outro ambiente, configure a URL antes do build.
 
-O projeto Firebase está configurado em `src/firebase.js`. Entre com um usuário existente e cadastrado na API. A credencial privada Firebase Admin e a chave Gemini pertencem exclusivamente ao back-end. Nunca defina GEMINI_API_KEY como variável VITE.
+O projeto Firebase está configurado em `src/firebase.js`. Entre com um usuário existente e cadastrado na API. A credencial privada do Firebase Admin e eventuais chaves de IA pertencem exclusivamente ao back-end.
 
 ## Assistente e erros
 
-O chat envia `pergunta` com token Firebase para `/api/equipamentos/{id}/chatbot/` e apresenta `resposta`. Durante o envio, novas submissões são ignoradas. O servidor aplica 5 tentativas por usuário por dia, somando todos os equipamentos; erros de cota aparecem no chat. Recarregar a página não restaura a cota. As respostas atuais são apresentadas como texto.
+O chat envia `pergunta` com token Firebase para `/api/equipamentos/{id}/chatbot/` e apresenta `resposta`. O controle fica desativado no build de produção porque essa rota ainda não está no back-end desta entrega.
 
 Os dados de `getReportData` ainda são demonstrativos; não representam medições reais. Histórico, exportações e telemetria usam os endpoints Django. A existência de telas não garante dados disponíveis: depende de login, permissão, equipamentos e leituras no Firebase.
 
@@ -30,8 +30,6 @@ npm run lint
 ```
 
 Os serviços HTTP ficam em `src/services`; telas e componentes ficam em `src/components`. Instruções históricas foram preservadas em `docs/README-anterior.md`.
-
-Destino da publicação: GpadsTech/gpads-tech-front-end, branch feature/thiagBranch.
 
 ## Arquitetura e manutenção
 

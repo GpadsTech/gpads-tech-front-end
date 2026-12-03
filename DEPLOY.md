@@ -1,28 +1,34 @@
-# Deploy do front-end na Vercel
+# Implantação na Vercel
 
-Branch: `feature/thiagBranch`. Publique primeiro o back-end no Render e tenha sua URL HTTPS disponível.
+Crie dois projetos na Vercel, um para cada repositório. Importe a branch que contém estas alterações.
 
-1. Acesse Vercel → Add New → Project e importe `GpadsTech/gpads-tech-front-end`.
-2. Framework Preset: Vite. Root Directory: raiz do repositório.
-3. Configure Install Command `npm ci`, Build Command `npm run build` e Output Directory `dist`. Use Node.js 24.x.
-4. Em Environment Variables, adicione `VITE_API_URL=https://SEU-BACKEND.onrender.com`, sem /api e sem barra final. Marque Production e também Preview se usar esse ambiente. Nunca informe GEMINI_API_KEY ou credenciais Firebase Admin aqui.
-5. Em Settings → Environments → Production → Branch Tracking, selecione `feature/thiagBranch`. Se o primeiro deploy foi criado a partir de outra branch, faça um deploy desta branch após ajustar o tracking e as variáveis. Não publique main por engano.
-6. Clique Deploy. Se o projeto já existe, ajuste a branch e faça Redeploy usando as variáveis novas. VITE_API_URL é incorporada durante o build; salvar a variável sem rebuild não atualiza o bundle.
-7. Anote o domínio estável de produção, como `https://SEU-PROJETO.vercel.app`. Configure esse endereço em CORS_ALLOWED_ORIGINS no Render e faça novo deploy do back-end.
-8. No Firebase Console → Authentication → Settings → Authorized domains, confira o domínio da Vercel e adicione-o para os fluxos de autenticação que exigem domínio autorizado. Mantenha o mesmo projeto Firebase usado pelo back-end.
-9. Abra a aplicação, entre com um usuário existente e cadastrado na API e teste equipamentos, histórico e exportação. O front usa a configuração Firebase de `src/firebase.js`.
-10. Recarregue uma rota interna: o arquivo vercel.json já contém o rewrite para /index.html, necessário para React Router.
+## Back-end Django
 
-## Verificações
+1. Em Add New → Project, importe o repositório do back-end. Escolha Django como Framework Preset e selecione como Root Directory a pasta que contém `manage.py` e `requirements.txt`. Mantenha os comandos de build padrão. A versão Python 3.12 está declarada em `.python-version`.
+2. No projeto, em Settings → Environment Variables, mantenha habilitada a opção de exposição automática das variáveis de sistema da Vercel. Cadastre os valores abaixo em Production. Para usar Preview, configure seus próprios valores e autorize as origens exatas.
+3. Faça o deploy e confirme que `https://SEU-BACKEND.vercel.app/api/health/` devolve um JSON com status `ok`.
 
-No painel Network do navegador, chamadas de dados devem usar o domínio Render. Não devem apontar para localhost/127.0.0.1. Se isso acontecer, corrija VITE_API_URL no ambiente correspondente e faça Redeploy.
+| Nome | Tipo | Valor |
+| --- | --- | --- |
+| `FIREBASE_CREDENTIALS_JSON` | Secret | Conteúdo inteiro de `firebase-service-account.json`, com as chaves externas e os escapes originais do JSON. |
+| `FIREBASE_DATABASE_URL` | Config | `https://gpadsfirebase-default-rtdb.firebaseio.com` |
+| `SECRET_KEY` | Secret | Chave aleatória exclusiva do Django. Para gerar com Python, use `python -c "import secrets; print(secrets.token_urlsafe(64))"`. |
+| `ALLOWED_HOSTS` | Config | Hostname do back-end, sem protocolo, por exemplo `seu-backend.vercel.app`. Os hostnames informados pelas variáveis de sistema da Vercel também são aceitos. Separe múltiplos valores por espaços. |
+| `CORS_ALLOWED_ORIGINS` | Config | Origem HTTPS exata do front, por exemplo `https://seu-front.vercel.app`, sem barra final. Separe múltiplas origens por espaços. |
 
-- 401: token ausente/inválido ou sessão expirada.
-- 403: usuário sem cadastro/permissão na API.
-- CORS: conferir o domínio exato no Render; URLs temporárias de Preview são origens diferentes. Autorize apenas as que pretende usar.
-- Chat 429: a mensagem identifica o limite diário do usuário ou a cota do provedor.
-- Chat 503: a API Gemini está indisponível ou não foi configurada no Render.
+Cole o JSON no campo **Value** de `FIREBASE_CREDENTIALS_JSON`. O arquivo e `FIREBASE_CREDENTIALS_PATH` ficam no desenvolvimento local. Na Vercel, o Django desativa o modo debug, o admin e as rotas de diagnóstico. A chave `GROQ_API_KEY` será usada quando houver integração com Groq no back-end.
 
-O relatório de getReportData continua demonstrativo e não deve ser interpretado como telemetria real. O layout existente foi preservado.
+## Front-end React e Vite
 
-Fontes: [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite), [branch de produção](https://vercel.com/docs/git) e [variáveis de ambiente](https://vercel.com/docs/environment-variables).
+1. Em Add New → Project, importe o repositório do front-end. Escolha Vite e selecione a pasta onde está `package.json`. Use Node.js 24.x, Install Command `npm ci`, Build Command `npm run build` e Output Directory `dist`.
+2. Em Settings → Environment Variables, crie `VITE_API_URL` do tipo Config com a URL HTTPS do back-end, por exemplo `https://seu-backend.vercel.app`, sem `/api` e sem barra final.
+3. Faça o deploy. Se o domínio real do front for diferente do inicialmente previsto, atualize `CORS_ALLOWED_ORIGINS` no back-end e faça redeploy dele. Alterações em `VITE_API_URL` também exigem um novo build.
+4. No Firebase Console, confirme que o front e a conta de serviço usam o mesmo projeto. Em Authentication → Settings → Authorized domains, inclua o domínio do front quando exigido pelo fluxo de autenticação usado.
+
+## Verificação
+
+Abra o mapa público, entre com um usuário existente e verifique perfil, equipamentos, telemetria, pesquisa de histórico e comparação. Recarregue uma rota interna e confira no navegador que as chamadas usam a URL HTTPS do back-end. Na primeira publicação, chatbot, resumo estatístico, qualidade dos dados, avisos operacionais, CSV e PDF ficam indisponíveis porque as respectivas rotas ainda não fazem parte deste back-end.
+
+- [Django na Vercel](https://vercel.com/changelog/zero-configuration-django-support)
+- [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+- [Variáveis de ambiente](https://vercel.com/docs/environment-variables)

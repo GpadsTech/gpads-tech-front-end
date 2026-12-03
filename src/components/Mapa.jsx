@@ -63,7 +63,7 @@ function SelecionarLocalizacao({ ativo, onSelecionar }) {
 function Mapa({ onEstacaoClick }) {
   const navigate = useNavigate()
   // Centro inicial em Pernambuco (coordenadas do print)
-  const centroInicial = [-7.9771, -36.4946]
+  const centroInicial = [-8.1641, -37.5208]
 
   const [equipamentos, setEquipamentos] = useState([])
   const [carregando, setCarregando] = useState(true)
@@ -109,7 +109,7 @@ function Mapa({ onEstacaoClick }) {
       <div className={styles.mapFrame}>
         <MapContainer
           center={centroInicial}
-          zoom={12}
+          zoom={8}
           zoomControl={true}
           style={{ height: '100%', width: '100%' }}
         >
@@ -187,13 +187,14 @@ function Mapa({ onEstacaoClick }) {
                         Alterar localização
                       </button>
 
-                      <button
+                      <a
                         type="button"
                         className={styles.popupBtnPrimary}
                         onClick={() => handleAbrirDashboard(equipamento)}
+                        href="#dashboard"
                       >
                         Abrir dashboard &rarr;
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </Popup>
