@@ -1220,98 +1220,110 @@ function HistoricoConteudo({ identifier }) {
                     )}
 
                     {abaAnalise === "comparacao" && (
-                        <div className={styles.filtrosGrid}>
-
-                            <div className={styles.campoVar}>
-                                <label className={styles.label} htmlFor="variavelComparacao">Variável</label>
-                                <select
-                                    id="variavelComparacao"
-                                    className={styles.inputDate}
-                                    value={variavelComparacao}
-                                    onChange={(e) => {
-                                        setVariavelComparacao(e.target.value)
-                                        limparComparacao()
-                                    }}
+                        <>
+                            <div className={styles.greyWarning}>
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
                                 >
-                                    <option value="">Selecione...</option>
-                                    {opcoesVariaveis.map((opcao) => (
-                                        <option key={opcao.value} value={opcao.value}>
-                                            {opcao.label}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                                    <circle cx="12" cy="12" r="9.5" />
+                                    <line x1="12" y1="5.3" x2="12" y2="12" />
+                                    <circle cx="12" cy="15" r="0.5" />
+                                </svg>
 
-                            <div className={styles.campo}>
-                                <label className={styles.label} htmlFor="dataInicioComparacao1">Período Atual: Início</label>
-                                <input
-                                    id="dataInicioComparacao1"
-                                    className={styles.inputDate}
-                                    type="date"
-                                    value={dataInicioP1}
-                                    max={dataFinalP1 || undefined}
-                                    onChange={(e) => setDatainicioP1(e.target.value)}
-                                />
+                                <span>Os períodos devem ser iguais para gerar uma comparação</span>
                             </div>
-                            <div className={styles.campo}>
-                                <label className={styles.label} htmlFor="dataFinalComparacao1">Período Atual: Final</label>
-                                <input
-                                    id="dataFinalComparacao1"
-                                    className={styles.inputDate}
-                                    type="date"
-                                    value={dataFinalP1}
-                                    min={dataInicioP1 || undefined}
-                                    onChange={(e) => setDataFinalP1(e.target.value)}
-                                />
+                            <div className={styles.filtrosGrid}>
+                                <div className={styles.campoVar}>
+                                    <label className={styles.label} htmlFor="variavelComparacao">Variável</label>
+                                    <select
+                                        id="variavelComparacao"
+                                        className={styles.inputDate}
+                                        value={variavelComparacao}
+                                        onChange={(e) => {
+                                            setVariavelComparacao(e.target.value)
+                                            limparComparacao()
+                                        }}
+                                    >
+                                        <option value="">Selecione...</option>
+                                        {opcoesVariaveis.map((opcao) => (
+                                            <option key={opcao.value} value={opcao.value}>
+                                                {opcao.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className={styles.campo}>
+                                    <label className={styles.label} htmlFor="dataInicioComparacao1">Período Atual: Início</label>
+                                    <input
+                                        id="dataInicioComparacao1"
+                                        className={styles.inputDate}
+                                        type="date"
+                                        value={dataInicioP1}
+                                        max={dataFinalP1 || undefined}
+                                        onChange={(e) => setDatainicioP1(e.target.value)}
+                                    />
+                                </div>
+                                <div className={styles.campo}>
+                                    <label className={styles.label} htmlFor="dataFinalComparacao1">Período Atual: Final</label>
+                                    <input
+                                        id="dataFinalComparacao1"
+                                        className={styles.inputDate}
+                                        type="date"
+                                        value={dataFinalP1}
+                                        min={dataInicioP1 || undefined}
+                                        onChange={(e) => setDataFinalP1(e.target.value)}
+                                    />
+                                </div>
+                                <div className={`${styles.campo} ${styles.periodoInicial2}`}>
+                                    <label className={styles.label} htmlFor="dataInicialComparacao2">Período Anterior: Início</label>
+                                    <input
+                                        id="dataInicialComparacao2"
+                                        className={styles.inputDate}
+                                        type="date"
+                                        value={dataInicioP2}
+                                        max={dataFinalP2 || undefined}
+                                        onChange={(e) => setDatainicioP2(e.target.value)}
+                                    />
+                                </div>
+                                <div className={`${styles.campo} ${styles.periodoFinal2}`}>
+                                    <label className={styles.label} htmlFor="dataFinalComparacao2">Período Anterior: Final</label>
+                                    <input
+                                        id="dataFinalComparacao2"
+                                        className={styles.inputDate}
+                                        type="date"
+                                        value={dataFinalP2}
+                                        min={dataInicioP2 || undefined}
+                                        onChange={(e) => setDataFinalP2(e.target.value)}
+                                    />
+                                </div>
+                                <div className={`${styles.actions} ${styles.actionsComparacao}`}>
+                                    <button
+                                        className={`${styles.btnPesquisar} ${styles.btnComparacao}`}
+                                        onClick={() =>
+                                            buscarComparacao({
+                                                variavel: variavelComparacao,
+                                                inicioAtual: dataInicioP1,
+                                                fimAtual: dataFinalP1,
+                                                inicioAnterior: dataInicioP2,
+                                                fimAnterior: dataFinalP2,
+                                            })
+                                        }
+                                        disabled={carregandoComparacao}
+                                    >
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                                            <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                                            <line x1="9" y1="12" x2="15" y2="12" />
+                                            <line x1="9" y1="16" x2="13" y2="16" />
+                                        </svg>
+                                        {carregandoComparacao ? "Comparando..." : "Gerar Comparação"}
+                                    </button>
+                                </div>
                             </div>
-
-                            <div className={`${styles.campo} ${styles.periodoInicial2}`}>
-                                <label className={styles.label} htmlFor="dataInicialComparacao2">Período Anterior: Início</label>
-                                <input
-                                    id="dataInicialComparacao2"
-                                    className={styles.inputDate}
-                                    type="date"
-                                    value={dataInicioP2}
-                                    max={dataFinalP2 || undefined}
-                                    onChange={(e) => setDatainicioP2(e.target.value)}
-                                />
-                            </div>
-                            <div className={`${styles.campo} ${styles.periodoFinal2}`}>
-                                <label className={styles.label} htmlFor="dataFinalComparacao2">Período Anterior: Final</label>
-                                <input
-                                    id="dataFinalComparacao2"
-                                    className={styles.inputDate}
-                                    type="date"
-                                    value={dataFinalP2}
-                                    min={dataInicioP2 || undefined}
-                                    onChange={(e) => setDataFinalP2(e.target.value)}
-                                />
-                            </div>
-
-                            <div className={`${styles.actions} ${styles.actionsComparacao}`}>
-                                <button
-                                    className={`${styles.btnPesquisar} ${styles.btnComparacao}`}
-                                    onClick={() =>
-                                        buscarComparacao({
-                                            variavel: variavelComparacao,
-                                            inicioAtual: dataInicioP1,
-                                            fimAtual: dataFinalP1,
-                                            inicioAnterior: dataInicioP2,
-                                            fimAnterior: dataFinalP2,
-                                        })
-                                    }
-                                    disabled={carregandoComparacao}
-                                >
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
-                                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
-                                        <line x1="9" y1="12" x2="15" y2="12" />
-                                        <line x1="9" y1="16" x2="13" y2="16" />
-                                    </svg>
-                                    {carregandoComparacao ? "Comparando..." : "Gerar Comparação"}
-                                </button>
-                            </div>
-                        </div>
+                        </>
                     )}
 
                     {abaAnalise === "resumo" && (
