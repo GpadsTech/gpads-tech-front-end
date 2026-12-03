@@ -303,18 +303,16 @@ function Dashboard({ equipamento, onFechar }) {
                         title="Abrir chatbot"
                         aria-label="Abrir chatbot"
                         aria-pressed={chatAberto}
-                        disabled={!SERVICOS_ADICIONAIS_HABILITADOS}
                     >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
-                        Morhinga Chatbot
+                        Chatbot
                     </button>
 
                     <button
                         type="button"
                         onClick={abrirModalRelatorio}
-                        disabled={!SERVICOS_ADICIONAIS_HABILITADOS}
                         className={styles.btnAction}
                     >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -466,17 +464,17 @@ function Dashboard({ equipamento, onFechar }) {
                 <div className={styles.emptyBox}>Nenhuma leitura disponível para este equipamento no momento.</div>
             )}
 
+            {chatAberto && (
+                <div className={styles.chatCard}>
+                    <Suspense fallback={<p role="status">Abrindo assistente...</p>}>
+                        <Chatbot key={equipamento.identificador} equipamentoId={equipamento.identificador} />
+                    </Suspense>
+                </div>
+            )}
+
             {/* Grid de Cards - Estação */}
             {!carregando && !erro && leitura && !isBoia && (
                 <div className={styles.grid}>
-
-                    {chatAberto && (
-                        <div className={styles.chatCard}>
-                            <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Abrindo assistente...</p>}>
-                                <Chatbot equipamentoId={equipamento.identificador} />
-                            </Suspense>
-                        </div>
-                    )}
 
                     <div className={styles.card}>
                         <p className={styles.cardInfoTitle}>Última leitura</p>
@@ -512,14 +510,6 @@ function Dashboard({ equipamento, onFechar }) {
             {/* Grid de Cards - Boia */}
             {!carregando && !erro && leitura && isBoia && (
                 <div className={styles.grid}>
-
-                    {chatAberto && (
-                        <div className={styles.chatCard}>
-                            <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Abrindo assistente...</p>}>
-                                <Chatbot equipamentoId={equipamento.identificador} />
-                            </Suspense>
-                        </div>
-                    )}
 
                     <div className={styles.card}>
                         <p className={styles.cardInfoTitle}>Última leitura</p>

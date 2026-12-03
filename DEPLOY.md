@@ -16,7 +16,7 @@ Crie dois projetos na Vercel, um para cada repositório. Importe a branch que co
 | `ALLOWED_HOSTS` | Config | Hostname do back-end, sem protocolo, por exemplo `seu-backend.vercel.app`. Os hostnames informados pelas variáveis de sistema da Vercel também são aceitos. Separe múltiplos valores por espaços. |
 | `CORS_ALLOWED_ORIGINS` | Config | Origem HTTPS exata do front, por exemplo `https://seu-front.vercel.app`, sem barra final. Separe múltiplas origens por espaços. |
 
-Cole o JSON no campo **Value** de `FIREBASE_CREDENTIALS_JSON`. O arquivo e `FIREBASE_CREDENTIALS_PATH` ficam no desenvolvimento local. Na Vercel, o Django desativa o modo debug, o admin e as rotas de diagnóstico. A chave `GROQ_API_KEY` será usada quando houver integração com Groq no back-end.
+Cole o JSON no campo **Value** de `FIREBASE_CREDENTIALS_JSON`. O arquivo e `FIREBASE_CREDENTIALS_PATH` ficam no desenvolvimento local. Na Vercel, o Django desativa o modo debug, o admin e as rotas de diagnóstico. Para habilitar as respostas do chatbot, configure `GROQ_API_KEY` como **Secret** no back-end.
 
 ## Front-end React e Vite
 
@@ -27,7 +27,7 @@ Cole o JSON no campo **Value** de `FIREBASE_CREDENTIALS_JSON`. O arquivo e `FIRE
 
 ## Verificação
 
-Abra o mapa público, entre com um usuário existente e verifique perfil, equipamentos, telemetria, pesquisa de histórico e comparação. Recarregue uma rota interna e confira no navegador que as chamadas usam a URL HTTPS do back-end. Na primeira publicação, chatbot, resumo estatístico, qualidade dos dados, avisos operacionais, CSV e PDF ficam indisponíveis porque as respectivas rotas ainda não fazem parte deste back-end.
+Abra o mapa público, entre com um usuário existente e verifique perfil, equipamentos, telemetria, pesquisa de histórico e comparação. Teste o chatbot e as exportações CSV e PDF com um equipamento autorizado. Recarregue uma rota interna e confira no navegador que as chamadas usam a URL HTTPS do back-end. Resumo estatístico, qualidade dos dados e avisos operacionais dependem de rotas de análise que ainda estão fora deste deploy.
 
 - [Django na Vercel](https://vercel.com/changelog/zero-configuration-django-support)
 - [Vite na Vercel](https://vercel.com/docs/frameworks/frontend/vite)

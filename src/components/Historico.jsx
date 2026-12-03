@@ -1,5 +1,5 @@
 import { getEquipmentHistory } from "../services/telemetryService.js"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import styles from './Historico.module.css'
 import { Link, useParams } from 'react-router-dom'
 import { baixarHistoricoCSV } from '../services/chatServices'
@@ -9,7 +9,7 @@ import { useFluxoAnalise } from '../contexts/FluxoAnaliseContext'
 import { useQualidadeEquipamento } from '../hooks/useQualidadeEquipamento'
 import { SERVICOS_ADICIONAIS_HABILITADOS } from '../services/config.js'
 
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 
@@ -663,6 +663,18 @@ function formatarIdadeMinutos(minutos) {
     return resto > 0 ? `${horas}h ${resto}min` : `${horas}h`
 }
 
+function AjustarMapaHistorico({ localizacoes }) {
+    const map = useMap()
+    useEffect(() => {
+        if (!localizacoes.length) return
+        map.fitBounds(localizacoes.map(({ latitude, longitude }) => [latitude, longitude]), {
+            padding: [24, 24],
+            maxZoom: 13,
+        })
+    }, [map, localizacoes])
+    return null
+}
+
 function HistoricoConteudo({ identifier }) {
     const {
         equipamentoId,
@@ -734,28 +746,34 @@ function HistoricoConteudo({ identifier }) {
 
     const opcoesVariaveis = obterOpcoesVariaveis(equipamento?.tipo)
 
-    const localizacoes = []
-    dados.forEach((item) => {
-        if (!item.localizacao) return
-        const existe = localizacoes.some((loc) =>
-            loc.latitude === item.localizacao.latitude &&
-            loc.longitude === item.localizacao.longitude &&
-            loc.inicio === item.localizacao.inicio &&
-            loc.fim === item.localizacao.fim
-        )
-        if (!existe) localizacoes.push(item.localizacao)
-    })
+    const localizacoes = useMemo(() => {
+        if (!historicoPertenceAoAtivo) return []
+        const localizacoesPorPeriodo = new Map()
+        for (const loc of [
+            ...(historicoAplicado.localizacoes ?? []),
+            ...historicoAplicado.dados.map((item) => item.localizacao),
+        ]) {
+            if (loc?.latitude == null || loc.longitude == null) continue
+            const latitude = Number(loc.latitude)
+            const longitude = Number(loc.longitude)
+            if (!Number.isFinite(latitude) || Math.abs(latitude) > 90 ||
+                !Number.isFinite(longitude) || Math.abs(longitude) > 180) continue
+            const chave = JSON.stringify([latitude, longitude, loc.inicio, loc.fim])
+            localizacoesPorPeriodo.set(chave, { ...loc, latitude, longitude, chave })
+        }
+        return [...localizacoesPorPeriodo.values()]
+    }, [historicoAplicado, historicoPertenceAoAtivo])
 
     const dadosDaLocalizacaoSelecionada = localizacaoSelecionada
         ? dados.filter((item) => {
             if (!item.localizacao) return false
             return (
-                item.localizacao.latitude === localizacaoSelecionada.latitude &&
-                item.localizacao.longitude === localizacaoSelecionada.longitude &&
+                Number(item.localizacao.latitude) === localizacaoSelecionada.latitude &&
+                Number(item.localizacao.longitude) === localizacaoSelecionada.longitude &&
                 item.localizacao.inicio === localizacaoSelecionada.inicio &&
                 item.localizacao.fim === localizacaoSelecionada.fim
             )
-        }) : []
+        }) : dados
 
     const pesquisar = async () => {
         setCarregandoPesquisa(true)
@@ -767,7 +785,8 @@ function HistoricoConteudo({ identifier }) {
 
             setHistoricoAplicado({
                 equipamento: data.equipamento,
-                dados: data.dados
+                dados: data.dados,
+                localizacoes: data.localizacoes
             })
             setLocalizacaoSelecionada(null)
         } catch (error) {
@@ -910,7 +929,7 @@ function HistoricoConteudo({ identifier }) {
                         <button
                             className={styles.btnGerarCSV}
                             onClick={handleExport}
-                            disabled={!SERVICOS_ADICIONAIS_HABILITADOS || carregandoCSV || !periodoSincronizado}
+                            disabled={carregandoCSV || !periodoSincronizado}
                             title={!periodoSincronizado ? "Pesquise o período selecionado primeiro" : "Exportar histórico em CSV"}
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -979,13 +998,14 @@ function HistoricoConteudo({ identifier }) {
                                     zoom={13}
                                     style={{ height: '100%', width: '100%' }}
                                 >
+                                    <AjustarMapaHistorico localizacoes={localizacoes} />
                                     <TileLayer url='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}' />
                                     <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}" />
                                     <TileLayer url="https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
 
-                                    {localizacoes.map((localizacao, index) => (
+                                    {localizacoes.map((localizacao) => (
                                         <Marker
-                                            key={index}
+                                            key={localizacao.chave}
                                             position={[localizacao.latitude, localizacao.longitude]}
                                             icon={customNeonMarker}
                                             eventHandlers={{ click: () => setLocalizacaoSelecionada(localizacao) }}
@@ -1005,6 +1025,9 @@ function HistoricoConteudo({ identifier }) {
                                     ))}
                                 </MapContainer>
                             </div>
+                            {localizacoes.length === 0 && (
+                                <p role="status">Nenhuma localização registrada para o período pesquisado.</p>
+                            )}
                         </div>
 
                         {localizacaoSelecionada && (

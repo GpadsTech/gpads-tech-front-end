@@ -18,7 +18,7 @@ O projeto Firebase está configurado em `src/firebase.js`. Entre com um usuário
 
 ## Assistente e erros
 
-O chat envia `pergunta` com token Firebase para `/api/equipamentos/{id}/chatbot/` e apresenta `resposta`. O controle fica desativado no build de produção porque essa rota ainda não está no back-end desta entrega.
+O chat envia `pergunta` com token Firebase para `/api/equipamentos/{id}/chatbot/` e apresenta `resposta`. O back-end verifica o acesso ao equipamento e permite até cinco tentativas por usuário por dia.
 
 Os dados de `getReportData` ainda são demonstrativos; não representam medições reais. Histórico, exportações e telemetria usam os endpoints Django. A existência de telas não garante dados disponíveis: depende de login, permissão, equipamentos e leituras no Firebase.
 

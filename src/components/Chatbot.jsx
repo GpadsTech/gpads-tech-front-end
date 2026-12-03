@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useChat } from '../hooks/useChat.js';
 import styles from './Chatbot.module.css';
 import RelatorioVisual from './RelatorioVisual.jsx';
@@ -5,6 +6,8 @@ import { useFluxoAnalise } from '../contexts/FluxoAnaliseContext';
 import { baixarHistoricoCSV, baixarRelatorioPDF } from '../services/chatServices';
 
 export default function Chatbot({ equipamentoId: equipamentoIdProp }) {
+  const [erroExportacao, setErroExportacao] = useState('');
+  const [exportando, setExportando] = useState(false);
 
   const {
     equipamentoId: equipamentoIdContexto,
@@ -38,22 +41,17 @@ export default function Chatbot({ equipamentoId: equipamentoIdProp }) {
     }
   };
 
-  const handleExportarCSVClick = async () => {
-    if (!temFiltroAplicado) return;
-    await baixarHistoricoCSV(
-      equipamentoAtivo,
-      periodoAplicado.inicio,
-      periodoAplicado.fim
-    );
-  };
-
-  const handleExportarPDFClick = async () => {
-    if (!temFiltroAplicado || typeof baixarRelatorioPDF !== 'function') return;
-    await baixarRelatorioPDF(
-      equipamentoAtivo,
-      periodoAplicado.inicio,
-      periodoAplicado.fim
-    );
+  const exportar = async (baixar) => {
+    if (!temFiltroAplicado || exportando) return;
+    setErroExportacao('');
+    setExportando(true);
+    try {
+      await baixar(equipamentoAtivo, periodoAplicado.inicio, periodoAplicado.fim);
+    } catch (error) {
+      setErroExportacao(error.message || 'Não foi possível baixar o arquivo.');
+    } finally {
+      setExportando(false);
+    }
   };
 
   return (
@@ -79,8 +77,8 @@ export default function Chatbot({ equipamentoId: equipamentoIdProp }) {
 
           <button
             type="button"
-            onClick={handleExportarCSVClick}
-            disabled={isLoading || !temFiltroAplicado}
+            onClick={() => exportar(baixarHistoricoCSV)}
+            disabled={isLoading || exportando || !temFiltroAplicado}
             title={
               temFiltroAplicado
                 ? 'Exportar CSV do período aplicado'
@@ -92,8 +90,8 @@ export default function Chatbot({ equipamentoId: equipamentoIdProp }) {
 
           <button
             type="button"
-            onClick={handleExportarPDFClick}
-            disabled={isLoading || !temFiltroAplicado}
+            onClick={() => exportar(baixarRelatorioPDF)}
+            disabled={isLoading || exportando || !temFiltroAplicado}
             title={
               temFiltroAplicado
                 ? 'Exportar PDF do período aplicado'
@@ -104,6 +102,8 @@ export default function Chatbot({ equipamentoId: equipamentoIdProp }) {
           </button>
         </div>
       </header>
+
+      {erroExportacao && <p role="alert">{erroExportacao}</p>}
 
       <div className={styles.messages}>
         {messages.map((msg) => (
