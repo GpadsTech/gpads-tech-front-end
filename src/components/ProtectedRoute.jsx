@@ -16,7 +16,7 @@ function ProtectedRoute() {
 
     }
 
-    if (!user) {
+    if (!user || user.isAnonymous) {
 
         return (
             <Navigate
