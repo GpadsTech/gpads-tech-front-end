@@ -259,6 +259,23 @@
     height: 24px;
 }
 
+.greyWarning {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: rgba(97, 97, 97, 0.15);
+    border: 1px solid rgba(97, 97, 97, 0.5);
+    color: #777;
+    border-radius: 15px;
+}
+
+.greyWarning svg {
+    width: 24px;
+    height: 24px;
+}
+
 /* Container do Histórico (Mapa + Gráficos) */
 .historicoContainer {
     display: flex;
