@@ -3,6 +3,7 @@ import Gauge from './Gauge.jsx'
 import styles from './Dashboard.module.css'
 import { useEffect, useState, lazy, Suspense } from 'react'
 import { Link } from 'react-router-dom'
+
 import {
     LineChart, Line, XAxis, YAxis, CartesianGrid,
     Tooltip, ResponsiveContainer
@@ -134,6 +135,7 @@ function Dashboard({ equipamento, onFechar }) {
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState(null)
     const [chatAberto, setChatAberto] = useState(false)
+    const [historicoAberto, setHistoricoAberto] = useState(false)
     const dataHoraLeitura = formatarDataHora(leitura?.hora)
     const [leituras, setLeituras] = useState([])
     const [statusDados, setStatusDados] = useState('carregando')
@@ -441,6 +443,25 @@ function Dashboard({ equipamento, onFechar }) {
                     </button>
                 </div>
             </div>
+            {historicoAberto && (
+    <div style={{ marginBottom: '1.5rem' }}>
+        <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Carregando histórico...</p>}>
+            <Historico
+                identifier={equipamento.identificador}
+                embutido
+                onFechar={() => setHistoricoAberto(false)}
+            />
+        </Suspense>
+    </div>
+)}
+
+            <AvisosOperacionais
+                equipamentoId={equipamento.identificador}
+                dadosAvisos={dadosAvisos}
+                carregando={carregandoAvisos}
+                erro={erroAvisos}
+                statusDados={statusDados}
+            />
 
             {SERVICOS_ADICIONAIS_HABILITADOS && <AvisosOperacionais
                 equipamentoId={equipamento.identificador}
