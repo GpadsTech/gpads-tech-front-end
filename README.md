@@ -20,7 +20,16 @@ O projeto Firebase está configurado em `src/firebase.js`. Entre com um usuário
 
 O chat envia `pergunta` com token Firebase para `/api/equipamentos/{id}/chatbot/` e apresenta `resposta`. Durante o envio, novas submissões são ignoradas. O servidor aplica 5 tentativas por usuário por dia, somando todos os equipamentos; erros de cota aparecem no chat. Recarregar a página não restaura a cota. As respostas atuais são apresentadas como texto.
 
-Os dados de `getReportData` ainda são demonstrativos; não representam medições reais. Histórico, exportações e telemetria usam os endpoints Django. A existência de telas não garante dados disponíveis: depende de login, permissão, equipamentos e leituras no Firebase.
+
+### Origem dos Dados (Relatórios, Chat e Exportações)
+
+- Resumo visual / Relatório em memória (`getRealReportData`):** consome dados reais do endpoint `GET /api/equipamentos/<identifier>/historico/` (via `getEquipmentHistory`) ou reaproveita o histórico já carregado no contexto (`historicoAplicado`). Não utiliza dados demonstrativos (mock).
+- Assistente / Chatbot (`sendChatMessage`): envia perguntas para `POST /api/equipamentos/<identifier>/chatbot/` com o contexto do equipamento selecionado.
+- Exportações (`exportService.js`):
+  - CSV (`baixarHistoricoCSV`): exporta as leituras reais do período filtrado.
+  - PDF (`baixarRelatorioPDF`):gera o relatório em PDF com os dados reais do período.
+
+- Histórico, exportações e telemetria usam os endpoints Django. A existência de telas não garante dados disponíveis: depende de login, permissão, equipamentos e leituras no Firebase.
 
 ## Verificação
 
