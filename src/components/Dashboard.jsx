@@ -13,9 +13,9 @@ import { createPortal } from 'react-dom'
 import { useFluxoAnalise } from '../contexts/FluxoAnaliseContext'
 import { useAvisosOperacionais } from '../hooks/useAvisosOperacionais.js'
 import AvisosOperacionais from './AvisosOperacionais.jsx'
+import { SERVICOS_ADICIONAIS_HABILITADOS } from '../services/config.js'
 
 const Chatbot = lazy(() => import('./Chatbot.jsx'))
-const Historico = lazy(() => import('./Historico.jsx'))
 
 function SensorLineChart({
     titulo,
@@ -129,7 +129,7 @@ function Dashboard({ equipamento, onFechar }) {
         dadosAvisos,
         carregandoAvisos,
         erroAvisos,
-    } = useAvisosOperacionais(equipamento?.identificador)
+    } = useAvisosOperacionais(SERVICOS_ADICIONAIS_HABILITADOS ? equipamento?.identificador : null)
 
     const [leitura, setLeitura] = useState(null)
     const [carregando, setCarregando] = useState(true)
@@ -309,7 +309,7 @@ function Dashboard({ equipamento, onFechar }) {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                         </svg>
-                        Morhinga Chatbot
+                        Chatbot
                     </button>
 
                     <button
@@ -422,21 +422,18 @@ function Dashboard({ equipamento, onFechar }) {
                             </div>,
                             document.body
                         )}
-                        
 
-                    <button
-    type="button"
-    onClick={() => setHistoricoAberto((aberto) => !aberto)}
-    className={`${styles.btnAction} ${historicoAberto ? styles.chatbotActive : ''}`}
-    title="Exibir histórico neste painel"
-    aria-pressed={historicoAberto}
->
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="12 8 12 12 14 14" />
-        <circle cx="12" cy="12" r="10" />
-    </svg>
-    Histórico
-</button>
+                    <Link
+                        to={`/historico/${equipamento.identificador}`}
+                        onClick={() => selecionarEquipamento(equipamento)}
+                        className={styles.btnAction}
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <polyline points="12 8 12 12 14 14" />
+                            <circle cx="12" cy="12" r="10" />
+                        </svg>
+                        Histórico
+                    </Link>
 
                     <button onClick={onFechar} className={styles.btnClose} title="Fechar Dashboard">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -466,6 +463,14 @@ function Dashboard({ equipamento, onFechar }) {
                 statusDados={statusDados}
             />
 
+            {SERVICOS_ADICIONAIS_HABILITADOS && <AvisosOperacionais
+                equipamentoId={equipamento.identificador}
+                dadosAvisos={dadosAvisos}
+                carregando={carregandoAvisos}
+                erro={erroAvisos}
+                statusDados={statusDados}
+            />}
+
             {/* Mensagens Globais */}
             {carregando && (
                 <div className={styles.loadingBox}>
@@ -480,17 +485,17 @@ function Dashboard({ equipamento, onFechar }) {
                 <div className={styles.emptyBox}>Nenhuma leitura disponível para este equipamento no momento.</div>
             )}
 
+            {chatAberto && (
+                <div className={styles.chatCard}>
+                    <Suspense fallback={<p role="status">Abrindo assistente...</p>}>
+                        <Chatbot key={equipamento.identificador} equipamentoId={equipamento.identificador} />
+                    </Suspense>
+                </div>
+            )}
+
             {/* Grid de Cards - Estação */}
             {!carregando && !erro && leitura && !isBoia && (
                 <div className={styles.grid}>
-
-                    {chatAberto && (
-                        <div className={styles.chatCard}>
-                            <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Abrindo assistente...</p>}>
-                                <Chatbot equipamentoId={equipamento.identificador} />
-                            </Suspense>
-                        </div>
-                    )}
 
                     <div className={styles.card}>
                         <p className={styles.cardInfoTitle}>Última leitura</p>
@@ -526,14 +531,6 @@ function Dashboard({ equipamento, onFechar }) {
             {/* Grid de Cards - Boia */}
             {!carregando && !erro && leitura && isBoia && (
                 <div className={styles.grid}>
-
-                    {chatAberto && (
-                        <div className={styles.chatCard}>
-                            <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Abrindo assistente...</p>}>
-                                <Chatbot equipamentoId={equipamento.identificador} />
-                            </Suspense>
-                        </div>
-                    )}
 
                     <div className={styles.card}>
                         <p className={styles.cardInfoTitle}>Última leitura</p>
