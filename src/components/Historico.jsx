@@ -878,7 +878,6 @@ function HistoricoConteudo({ identifier }) {
                         </svg>
                         Voltar ao mapa
                     </Link>
-                )}
                 <h2 className={styles.titulo}>Histórico do Equipamento</h2>
             </div>
 
