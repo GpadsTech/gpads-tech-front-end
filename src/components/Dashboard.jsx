@@ -455,14 +455,6 @@ function Dashboard({ equipamento, onFechar }) {
     </div>
 )}
 
-            <AvisosOperacionais
-                equipamentoId={equipamento.identificador}
-                dadosAvisos={dadosAvisos}
-                carregando={carregandoAvisos}
-                erro={erroAvisos}
-                statusDados={statusDados}
-            />
-
             {SERVICOS_ADICIONAIS_HABILITADOS && <AvisosOperacionais
                 equipamentoId={equipamento.identificador}
                 dadosAvisos={dadosAvisos}

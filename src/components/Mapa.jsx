@@ -48,6 +48,33 @@ function CorrigirMapa() {
   return null
 }
 
+function ZoomResponsivo({
+  zoomMobile = 10,
+  zoomDesktop = 12,
+  breakpoint = 768
+}) {
+  const map = useMap()
+  useEffect(() => {
+    const consulta = window.matchMedia(
+      `(max-width: ${breakpoint}px)`
+    )
+
+    const atualizarZoom = () => {
+      if (consulta.matches) {
+        map.setZoom(zoomMobile)
+      } else {
+        map.setZoom(zoomDesktop)
+      }
+    }
+    atualizarZoom()
+    consulta.addEventListener('change', atualizarZoom)
+    return () => {
+      consulta.removeEventListener('change', atualizarZoom)
+    }
+  }, [map, zoomMobile, zoomDesktop, breakpoint])
+  return null
+}
+
 function SelecionarLocalizacao({ ativo, onSelecionar }) {
   useMapEvents({
     click: (evento) => {
@@ -114,6 +141,12 @@ function Mapa({ onEstacaoClick }) {
           style={{ height: '100%', width: '100%' }}
         >
           <CorrigirMapa />
+
+          <ZoomResponsivo
+            zoomMobile={6}
+            zoomDesktop={8}
+            breakpoint={768}
+          />
 
           <SelecionarLocalizacao
             ativo={selecionandoLocalizacao}
