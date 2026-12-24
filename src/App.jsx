@@ -7,6 +7,7 @@ import Dashboard from './components/Dashboard.jsx'
 import Login from './components/Login.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import MapaPublico from './components/MapaPublico.jsx'
+import ComoCriarEstacao from './components/ComoCriarEstacao.jsx'
 import { FluxoAnaliseProvider } from './contexts/FluxoAnaliseContext'
 import { AuthProvider } from './AuthContext.jsx'
 
@@ -64,6 +65,7 @@ function App() {
                         {/* Páginas públicas */}
                         <Route path="/login" element={<Login />} />
                         <Route path="/estacoes" element={<MapaPublico />} />
+                        <Route path="/como-criar-estacao" element={<ComoCriarEstacao />} />
 
                         {/* Páginas protegidas */}
                         <Route element={<ProtectedRoute />}>
