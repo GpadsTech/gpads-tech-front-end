@@ -80,7 +80,7 @@ function Header() {
                         className={`${styles.navBtn} ${location.pathname === '/como-criar-estacao' ? styles.activeBtn : ''}`}
                         onClick={() => navigate('/como-criar-estacao')}
                     >
-                        <svg
+                        <svg className={styles.icon}
                             viewBox="0 0 24 24"
                             width="22"
                             height="22"
