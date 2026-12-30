@@ -2,7 +2,6 @@ import { getEquipmentData } from "../services/telemetryService.js"
 import Gauge from './Gauge.jsx'
 import styles from './Dashboard.module.css'
 import { useEffect, useState, lazy, Suspense } from 'react'
-import { Link } from 'react-router-dom'
 
 import {
     LineChart, Line, XAxis, YAxis, CartesianGrid,
@@ -16,6 +15,8 @@ import AvisosOperacionais from './AvisosOperacionais.jsx'
 import { SERVICOS_ADICIONAIS_HABILITADOS } from '../services/config.js'
 
 const Chatbot = lazy(() => import('./Chatbot.jsx'))
+// Ajuste o caminho se o componente estiver em outra pasta (ex.: '../pages/Historico.jsx')
+const Historico = lazy(() => import('./Historico.jsx'))
 
 function SensorLineChart({
     titulo,
@@ -135,7 +136,7 @@ function Dashboard({ equipamento, onFechar }) {
     const [carregando, setCarregando] = useState(true)
     const [erro, setErro] = useState(null)
     const [chatAberto, setChatAberto] = useState(false)
-    const [historicoAberto, setHistoricoAberto] = useState(false)
+    const [mostrarHistorico, setMostrarHistorico] = useState(false)
     const dataHoraLeitura = formatarDataHora(leitura?.hora)
     const [leituras, setLeituras] = useState([])
     const [statusDados, setStatusDados] = useState('carregando')
@@ -148,6 +149,7 @@ function Dashboard({ equipamento, onFechar }) {
     useEffect(() => {
         if (!equipamento) return
         selecionarEquipamento(equipamento)
+        setMostrarHistorico(false)
     }, [equipamento, selecionarEquipamento])
 
     const abrirModalRelatorio = () => {
@@ -423,17 +425,21 @@ function Dashboard({ equipamento, onFechar }) {
                             document.body
                         )}
 
-                    <Link
-                        to={`/historico/${equipamento.identificador}`}
-                        onClick={() => selecionarEquipamento(equipamento)}
-                        className={styles.btnAction}
+                    <button
+                        type="button"
+                        onClick={() => {
+                            selecionarEquipamento(equipamento)
+                            setMostrarHistorico((aberto) => !aberto)
+                        }}
+                        className={`${styles.btnAction} ${mostrarHistorico ? styles.chatbotActive : ''}`}
+                        aria-pressed={mostrarHistorico}
                     >
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <polyline points="12 8 12 12 14 14" />
                             <circle cx="12" cy="12" r="10" />
                         </svg>
-                        Histórico
-                    </Link>
+                        {mostrarHistorico ? 'Ocultar Histórico' : 'Histórico'}
+                    </button>
 
                     <button onClick={onFechar} className={styles.btnClose} title="Fechar Dashboard">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -443,25 +449,30 @@ function Dashboard({ equipamento, onFechar }) {
                     </button>
                 </div>
             </div>
-            {historicoAberto && (
-    <div style={{ marginBottom: '1.5rem' }}>
-        <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Carregando histórico...</p>}>
-            <Historico
-                identifier={equipamento.identificador}
-                embutido
-                onFechar={() => setHistoricoAberto(false)}
-            />
-        </Suspense>
-    </div>
-)}
 
-            {SERVICOS_ADICIONAIS_HABILITADOS && <AvisosOperacionais
-                equipamentoId={equipamento.identificador}
-                dadosAvisos={dadosAvisos}
-                carregando={carregandoAvisos}
-                erro={erroAvisos}
-                statusDados={statusDados}
-            />}
+            {SERVICOS_ADICIONAIS_HABILITADOS && (
+                <AvisosOperacionais
+                    equipamentoId={equipamento.identificador}
+                    dadosAvisos={dadosAvisos}
+                    carregando={carregandoAvisos}
+                    erro={erroAvisos}
+                    statusDados={statusDados}
+                />
+            )}
+
+            {/* Histórico embutido logo abaixo de Avisos Operacionais */}
+            {mostrarHistorico && (
+                <div className={styles.historicoEmbutido} style={{ marginBottom: '1.5rem' }}>
+                    <Suspense fallback={<p style={{ padding: '1rem', color: '#fff' }}>Carregando histórico...</p>}>
+                        <Historico
+                            key={equipamento.identificador}
+                            identifier={equipamento.identificador}
+                            embutido
+                            onFechar={() => setMostrarHistorico(false)}
+                        />
+                    </Suspense>
+                </div>
+            )}
 
             {/* Mensagens Globais */}
             {carregando && (

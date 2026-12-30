@@ -675,8 +675,7 @@ function AjustarMapaHistorico({ localizacoes }) {
     return null
 }
 
-function HistoricoConteudo({ identifier }) {
-    const {
+function HistoricoConteudo({ identifier, embutido = false, onFechar }) {    const {
         equipamentoId,
         selecionarEquipamento,
         periodoDraft,
@@ -871,13 +870,19 @@ function HistoricoConteudo({ identifier }) {
 
                 {/* Header: Voltar e Título */}
                 <div className={styles.header}>
-                    <Link to="/" className={styles.voltar}>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                            <line x1="19" y1="12" x2="5" y2="12" />
-                            <polyline points="12 19 5 12 12 5" />
-                        </svg>
-                        Voltar ao mapa
-                    </Link>
+    {!embutido ? (
+        <Link to="/" className={styles.voltar}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12" />
+                <polyline points="12 19 5 12 12 5" />
+            </svg>
+            Voltar ao mapa
+        </Link>
+    ) : (
+        <button type="button" onClick={onFechar} className={styles.voltar}>
+            Fechar histórico
+        </button>
+    )}
                 <h2 className={styles.titulo}>Histórico do Equipamento</h2>
             </div>
 
@@ -1404,9 +1409,18 @@ function HistoricoConteudo({ identifier }) {
     )
 }
 
-function Historico() {
-    const { identifier } = useParams()
-    return <HistoricoConteudo key={identifier} identifier={identifier} />
+function Historico({ identifier: identifierProp, embutido = false, onFechar }) {
+    const { identifier: paramId } = useParams()
+    const identifier = identifierProp || paramId
+
+    return (
+        <HistoricoConteudo
+            key={identifier}
+            identifier={identifier}
+            embutido={embutido}
+            onFechar={onFechar}
+        />
+    )
 }
 
 export default Historico
